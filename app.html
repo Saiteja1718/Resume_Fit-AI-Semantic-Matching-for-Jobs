@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobAI Copilot - Dashboard</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #111731;
+      --panel-2: #0e142b;
+      --text: #e8ebff;
+      --muted: #97a0c0;
+      --brand: #6c6bff;
+      --brand-2: #9a4bff;
+      --success: #29cf9b;
+      --warning: #ffbd2e;
+      --danger: #ff5d7a;
+      --radius: 16px;
+      --radius-lg: 22px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+      --glow: 0 0 0 1px rgba(108, 107, 255, .28), 0 10px 35px rgba(108, 107, 255, .25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text);
+      background: var(--bg);
+      letter-spacing: .2px
+    }
+
+    /* Layout */
+    .app {
+      display: flex;
+      height: 100vh;
+      overflow: hidden
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--panel);
+      border-right: 1px solid rgba(255, 255, 255, .08);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto
+    }
+
+    .brand {
+      padding: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      box-shadow: var(--glow)
+    }
+
+    .nav-item {
+      padding: 12px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      transition: all .2s
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, .05);
+      color: var(--text)
+    }
+
+    .nav-item.active {
+      background: rgba(108, 107, 255, .15);
+      color: var(--brand);
+      border-left: 3px solid var(--brand)
+    }
+
+    .nav-item .icon {
+      font-size: 20px
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255, 255, 255, .06);
+      margin-top: auto
+    }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 13px
+    }
+
+    .stat .label {
+      color: var(--muted)
+    }
+
+    .stat .value {
+      font-weight: 700;
+      color: var(--success)
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 30px
+    }
+
+    .page {
+      display: none
+    }
+
+    .page.active {
+      display: block
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 28px
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: var(--glow);
+      transition: transform .15s ease;
+      border: none;
+      cursor: pointer;
+      text-decoration: none
+    }
+
+    .btn:hover {
+      transform: translateY(-1px)
+    }
+
+    .btn.outline {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+      color: var(--text)
+    }
+
+    .btn[disabled] {
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .btn.success {
+      background: linear-gradient(135deg, var(--success), #20b884)
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 20px
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: var(--radius);
+      padding: 20px
+    }
+
+    .card.green {
+      background: linear-gradient(180deg, rgba(41, 207, 155, .08), rgba(41, 207, 155, .02));
+      border: 1px solid rgba(41, 207, 155, .3)
+    }
+
+    .card.purple {
+      background: linear-gradient(180deg, rgba(108, 107, 255, .08), rgba(108, 107, 255, .02));
+      border: 1px solid rgba(108, 107, 255, .3)
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px
+    }
+
+    .badge.ok {
+      background: rgba(41, 207, 155, .18);
+      color: #b4ffe6
+    }
+
+    .badge.warn {
+      background: rgba(255, 189, 46, .18);
+      color: #fff5d0
+    }
+
+    .badge.err {
+      background: rgba(255, 93, 122, .18);
+      color: #ffd0d9
+    }
+
+    /* Upload section */
+    .upload-area {
+      background: var(--panel-2);
+      border: 2px dashed rgba(255, 255, 255, .2);
+      border-radius: var(--radius);
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      min-height: 200px;
+      display: grid;
+      place-items: center
+    }
+
+    .upload-area:hover {
+      border-color: var(--brand)
+    }
+
+    #resumeInput {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(2, 4, 12, .8);
+      z-index: 1000
+    }
+
+    .modal.open {
+      display: grid
+    }
+
+    .modal .box {
+      width: min(700px, 90vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow)
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted)
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: .5
+    }
+
+    .pricing-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 16px;
+      padding: 32px;
+      transition: all 0.3s ease;
+      position: relative
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(108, 107, 255, .5);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, .3)
+    }
+
+    .pricing-popular {
+      border: 2px solid var(--brand);
+      background: rgba(108, 107, 255, .05)
+    }
+
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--brand);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase
+    }
+
+    @media (max-width:768px) {
+      .app {
+        flex-direction: column
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto
+      }
+
+      .cards {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="brand">
+        <div class="logo">✨</div><span>JobAI Copilot</span>
+      </div>
+      <div style="padding:12px 20px;font-size:13px;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.06)">
+        <div style="font-weight:500;color:var(--text);margin-bottom:4px" id="userName">User</div>
+        <div style="font-size:12px" id="userEmail">email@example.com</div>
+      </div>
+      <div class="nav-item active" data-page="dashboard"><span class="icon">🏠</span> Dashboard</div>
+      <div class="nav-item" data-page="upload"><span class="icon">⬆️</span> Upload Resume</div>
+      <div class="nav-item" data-page="applied"><span class="icon">📤</span> Applied Jobs</div>
+      <div class="nav-item" data-page="generated"><span class="icon">✨</span> Generated Resumes</div>
+      <div class="nav-item" data-page="resumes"><span class="icon">📄</span> My Resumes</div>
+      <div class="nav-item" data-page="pricing"><span class="icon">💎</span> Pricing</div>
+
+      <div class="stats-bar">
+        <div class="stat"><span class="label">Applied Jobs</span><span class="value" id="statApplied">0</span></div>
+        <div class="stat"><span class="label">Generated Resumes</span><span class="value" id="statGenerated">0</span>
+        </div>
+        <div class="stat"><span class="label">Uploaded Resumes</span><span class="value" id="statUploaded">0</span>
+        </div>
+        <button onclick="logout()"
+          style="width:100%;margin-top:12px;padding:10px;background:rgba(255,93,122,.15);color:#ff5d7a;border:1px solid rgba(255,93,122,.3);border-radius:8px;cursor:pointer;font-weight:600;transition:all 0.2s">🚪
+          Logout</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+      <!-- Dashboard Page -->
+      <div class="page active" id="dashboard">
+        <h2>🎯 Dashboard</h2>
+        <p style="color:var(--muted);margin-bottom:20px">Welcome to your AI-powered job application assistant</p>
+
+        <div class="cards">
+          <div class="card">
+            <h3>Quick Start</h3>
+            <p style="color:var(--muted);margin:10px 0">Upload your resume and let AI find the best jobs for you</p>
+            <button class="btn" onclick="navigateTo('upload')">Upload Resume</button>
+          </div>
+          <div class="card green">
+            <h3 id="dashApplied">0</h3>
+            <p style="color:var(--muted)">Jobs Applied</p>
+          </div>
+          <div class="card purple">
+            <h3 id="dashGenerated">0</h3>
+            <p style="color:var(--muted)">Resumes Generated</p>
+          </div>
+        </div>
+
+        <div id="recentActivity" style="margin-top:40px"></div>
+      </div>
+
+      <!-- Upload Page -->
+      <div class="page" id="upload">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <div>
+            <h2>⬆️ Upload Resume</h2>
+            <p style="color:var(--muted);margin-top:8px">Upload your resume and we'll automatically match it with the
+              best jobs from our database</p>
+          </div>
+          <button class="btn outline" id="resetBtn" style="display:none" onclick="resetUpload()">🔄 Upload New
+            Resume</button>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+          <div id="uploadContent">
+            <div style="font-size:48px">📄</div>
+            <h3 style="margin-top:16px">Drop your resume here or click to browse</h3>
+            <p style="color:var(--muted);margin-top:8px">PDF files only, up to 10MB</p>
+          </div>
+          <input type="file" id="resumeInput" accept=".pdf" />
+        </div>
+
+        <div id="uploadStatus" style="margin-top:20px;text-align:center"></div>
+
+        <div id="autoAnalyzeSection" style="display:none;margin-top:30px">
+          <div style="background:var(--panel-2);padding:24px;border-radius:var(--radius)">
+            <h3>🚀 Auto-Analyze & Apply</h3>
+            <p style="color:var(--muted);margin:12px 0">We have 30 pre-loaded job descriptions. Click below to:</p>
+            <ul style="color:var(--muted);margin:12px 0 20px 20px">
+              <li>Auto-apply to jobs (score ≥ 75%)</li>
+              <li>Generate improved resumes and apply (score 65-75%)</li>
+              <li>Get recommendations for all jobs below 65%</li>
+            </ul>
+            <button class="btn success" id="autoAnalyzeBtn">🎯 Start Auto Analysis</button>
+          </div>
+        </div>
+
+        <div id="analysisResults" style="margin-top:30px"></div>
+      </div>
+
+      <!-- Applied Jobs Page -->
+      <div class="page" id="applied">
+        <h2>📤 Applied Jobs</h2>
+        <p style="color:var(--muted);margin-bottom:20px">Track all your job applications</p>
+        <div id="appliedJobsList"></div>
+      </div>
+
+      <!-- Generated Resumes Page -->
+      <div class="page" id="generated">
+        <h2>✨ Generated Resumes</h2>
+        <p style="color:var(--muted);margin-bottom:20px">Access your AI-improved resumes</p>
+        <div id="generatedResumesList"></div>
+      </div>
+
+      <!-- My Resumes Page -->
+      <div class="page" id="resumes">
+        <h2>📄 My Resumes</h2>
+        <p style="color:var(--muted);margin-bottom:20px">All your uploaded resumes</p>
+        <div id="myResumesList"></div>
+      </div>
+
+      <!-- Pricing Page -->
+      <div class="page" id="pricing">
+        <h2 style="text-align:center;font-size:36px;margin-bottom:12px">Simple, Transparent Pricing</h2>
+        <p style="text-align:center;color:var(--muted);margin-bottom:48px;font-size:16px">Choose the plan that fits your
+          job search needs</p>
+
+        <div
+          style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px;max-width:1200px;margin:0 auto">
+          <!-- Free Plan -->
+          <div class="pricing-card">
+            <h3 style="font-size:28px;margin-bottom:8px">Free</h3>
+            <div style="font-size:48px;font-weight:bold;margin:20px 0">$0<span
+                style="font-size:18px;font-weight:normal;color:var(--muted)">/month</span></div>
+            <ul style="list-style:none;padding:0;margin:24px 0">
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ 5 resume analyses / month</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Basic job matching</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Resume builder</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Email support</li>
+            </ul>
+            <button class="btn outline" style="width:100%;justify-content:center;margin-top:24px"
+              onclick="selectPlan('free')">Start For Free</button>
+          </div>
+
+          <!-- Pro Plan (Most Popular) -->
+          <div class="pricing-card pricing-popular">
+            <div class="popular-badge">Most Popular</div>
+            <h3 style="font-size:28px;margin-bottom:8px">Pro</h3>
+            <div style="font-size:48px;font-weight:bold;margin:20px 0">$29<span
+                style="font-size:18px;font-weight:normal;color:var(--muted)">/month</span></div>
+            <ul style="list-style:none;padding:0;margin:24px 0">
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Unlimited resume analyses</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Auto job application</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Priority job matching</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Cover letter generator</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Interview preparation</li>
+            </ul>
+            <button class="btn"
+              style="width:100%;justify-content:center;margin-top:24px;background:var(--brand);border-color:var(--brand)"
+              onclick="selectPlan('pro')">Get Started</button>
+          </div>
+
+          <!-- Enterprise Plan -->
+          <div class="pricing-card">
+            <h3 style="font-size:28px;margin-bottom:8px">Enterprise</h3>
+            <div style="font-size:48px;font-weight:bold;margin:20px 0">Custom</div>
+            <ul style="list-style:none;padding:0;margin:24px 0">
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Team collaboration</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Custom integrations</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Dedicated account manager</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ Advanced analytics</li>
+              <li style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">✓ SLA guarantee</li>
+            </ul>
+            <button class="btn outline" style="width:100%;justify-content:center;margin-top:24px"
+              onclick="selectPlan('enterprise')">Contact Sales</button>
+          </div>
+        </div>
+
+        <div id="currentPlanInfo"
+          style="max-width:800px;margin:48px auto;padding:24px;background:rgba(108,107,255,.08);border:1px solid rgba(108,107,255,.3);border-radius:12px;text-align:center">
+          <p style="color:var(--muted);margin:0">Loading your current plan...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal">
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 id="modalTitle">Modal</h3>
+        <button class="btn outline" id="closeModal">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="paymentModal" class="modal">
+    <div class="box" style="max-width:500px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h3>💳 Complete Your Purchase</h3>
+        <button class="btn outline" id="closePaymentModal">✕</button>
+      </div>
+
+      <div style="background:var(--card);padding:16px;border-radius:8px;margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="color:var(--brand);font-weight:600;font-size:18px">Pro Plan</div>
+            <div style="color:var(--muted);font-size:14px;margin-top:4px">Unlimited analyses & auto-apply</div>
+          </div>
+          <div style="font-size:28px;font-weight:700;color:var(--brand)">$29<span
+              style="font-size:14px;color:var(--muted)">/month</span></div>
+        </div>
+      </div>
+
+      <form id="paymentForm" style="display:grid;gap:16px">
+        <div>
+          <label style="display:block;margin-bottom:8px;font-weight:500">Card Number</label>
+          <input type="text" placeholder="1234 5678 9012 3456" maxlength="19"
+            style="width:100%;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;color:white"
+            required>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <label style="display:block;margin-bottom:8px;font-weight:500">Expiry Date</label>
+            <input type="text" placeholder="MM/YY" maxlength="5"
+              style="width:100%;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;color:white"
+              required>
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:8px;font-weight:500">CVV</label>
+            <input type="text" placeholder="123" maxlength="3"
+              style="width:100%;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;color:white"
+              required>
+          </div>
+        </div>
+
+        <div>
+          <label style="display:block;margin-bottom:8px;font-weight:500">Cardholder Name</label>
+          <input type="text" placeholder="John Doe"
+            style="width:100%;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;color:white"
+            required>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;color:var(--muted)">
+            <span>Subtotal</span>
+            <span>$29.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;color:var(--muted)">
+            <span>Tax</span>
+            <span>$0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;color:var(--brand)">
+            <span>Total</span>
+            <span>$29.00</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" style="width:100%;padding:14px;font-size:16px;margin-top:8px">
+          🔒 Pay $29.00
+        </button>
+
+        <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:8px">
+          🔐 Secure payment processed by Stripe
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const API = window.RESUME_FIT_API_URL;
+    let CURRENT_RESUME_ID = sessionStorage.getItem("resume_id") || null;
+
+    // Authentication Check
+    async function checkAuth() {
+      const loggedIn = sessionStorage.getItem('logged_in');
+      if (!loggedIn || loggedIn !== 'true') {
+        window.location.href = './login.html';
+        return false;
+      }
+
+      // Check if profile is completed
+      const userId = sessionStorage.getItem('user_id');
+      try {
+        const response = await fetch(`${API}/profile/check`, {
+          headers: { 'X-User-ID': userId }
+        });
+        const data = await response.json();
+
+        if (!data.profile_completed) {
+          // Redirect to profile page if not completed
+          window.location.href = './profile.html';
+          return false;
+        }
+      } catch (error) {
+        console.error('Error checking profile:', error);
+      }
+
+      // Display user info
+      const userName = sessionStorage.getItem('user_name') || 'User';
+      const userEmail = sessionStorage.getItem('user_email') || '';
+      document.getElementById('userName').textContent = userName;
+      document.getElementById('userEmail').textContent = userEmail;
+
+      return true;
+    }
+
+    // Logout function
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        sessionStorage.clear();
+        window.location.href = './login.html';
+      }
+    }
+
+    // Check authentication on page load (async)
+    (async function () {
+      const authenticated = await checkAuth();
+      if (!authenticated) {
+        throw new Error('Not authenticated or profile incomplete');
+      }
+    })();
+
+    // Helper function to get headers with user_id
+    function getHeaders() {
+      const userId = sessionStorage.getItem('user_id');
+      return {
+        'X-User-ID': userId
+      };
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const page = item.dataset.page;
+        navigateTo(page);
+      });
+    });
+
+    function navigateTo(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(page).classList.add('active');
+      document.querySelector(`[data-page="${page}"]`).classList.add('active');
+
+      // Save current page to session storage
+      sessionStorage.setItem('currentPage', page);
+
+      // Load data when navigating to pages
+      if (page === 'applied') loadAppliedJobs();
+      if (page === 'generated') loadGeneratedResumes();
+      if (page === 'resumes') loadUploadedResumes();
+      if (page === 'dashboard') loadDashboard();
+    }
+
+    // Stats
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API}/stats`, { headers: getHeaders() });
+        const stats = await res.json();
+        console.log('Stats loaded:', stats);
+        document.getElementById('statApplied').textContent = stats.total_applied_jobs;
+        document.getElementById('statGenerated').textContent = stats.total_generated_resumes;
+        document.getElementById('statUploaded').textContent = stats.total_uploaded_resumes;
+        document.getElementById('dashApplied').textContent = stats.total_applied_jobs;
+        document.getElementById('dashGenerated').textContent = stats.total_generated_resumes;
+      } catch (e) { console.error('Stats error:', e); }
+    }
+
+    // Upload
+    const uploadArea = document.getElementById('uploadArea');
+    const uploadContent = document.getElementById('uploadContent');
+    const resumeInput = document.getElementById('resumeInput');
+    const uploadStatus = document.getElementById('uploadStatus');
+    const autoAnalyzeSection = document.getElementById('autoAnalyzeSection');
+
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.style.borderColor = 'var(--brand)'; });
+    uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = 'rgba(255,255,255,.2)'; });
+    uploadArea.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadArea.style.borderColor = 'rgba(255,255,255,.2)';
+      if (e.dataTransfer.files.length) handleUpload(e.dataTransfer.files[0]);
+    });
+    resumeInput.addEventListener('change', e => { if (e.target.files.length) handleUpload(e.target.files[0]); });
+
+    async function handleUpload(file) {
+      if (!file.name.endsWith('.pdf')) {
+        uploadStatus.innerHTML = '<span class="badge err">Please upload a PDF file</span>';
+        return;
+      }
+
+      uploadStatus.innerHTML = '<span class="badge warn">Uploading...</span>';
+      uploadContent.innerHTML = '<div style="font-size:32px">⏳</div><p>Uploading ' + file.name + '...</p>';
+
+      const fd = new FormData();
+      fd.append('file', file);
+
+      try {
+        const res = await fetch(`${API}/upload_resume`, { method: 'POST', body: fd, headers: getHeaders() });
+        if (!res.ok) throw new Error(await res.text());
+
+        const data = await res.json();
+        CURRENT_RESUME_ID = data.resume_id;
+        sessionStorage.setItem('resume_id', CURRENT_RESUME_ID);
+
+        uploadStatus.innerHTML = '<span class="badge ok">✓ Upload successful!</span>';
+        uploadContent.innerHTML = `
+          <div style="font-size:32px">✅</div>
+          <h3 style="margin-top:16px">${file.name}</h3>
+          <p style="color:var(--muted);margin-top:8px">Resume ID: ${data.resume_id.slice(0, 8)}...</p>
+        `;
+
+        // Show reset button
+        document.getElementById('resetBtn').style.display = 'block';
+
+        autoAnalyzeSection.style.display = 'block';
+        loadStats();
+        openModal('Resume Uploaded Successfully!', `
+          <div style="margin-bottom:16px"><strong>Filename:</strong> ${file.name}</div>
+          <div style="margin-bottom:16px"><strong>Resume ID:</strong> <code>${data.resume_id}</code></div>
+          <div style="margin-bottom:12px"><strong>Preview:</strong></div>
+          <pre style="background:rgba(0,0,0,.3);padding:12px;border-radius:8px;overflow:auto;max-height:200px;font-size:12px">${data.text_preview}</pre>
+          <div style="margin-top:16px;padding:12px;background:rgba(108,107,255,.1);border-radius:8px;border-left:3px solid var(--brand)">
+            💡 Click "Start Auto Analysis" below to automatically apply to matching jobs!
+          </div>
+        `);
+      } catch (err) {
+        uploadStatus.innerHTML = '<span class="badge err">Upload failed: ' + err.message + '</span>';
+        uploadContent.innerHTML = '<div style="font-size:48px">📄</div><h3 style="margin-top:16px">Upload failed. Try again?</h3>';
+      }
+    }
+
+    // Auto Analyze
+    document.getElementById('autoAnalyzeBtn').addEventListener('click', async () => {
+      if (!CURRENT_RESUME_ID) {
+        openModal('No Resume', 'Please upload a resume first.');
+        return;
+      }
+
+      const btn = document.getElementById('autoAnalyzeBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Analyzing...';
+
+      const resultsDiv = document.getElementById('analysisResults');
+      resultsDiv.innerHTML = '<p style="text-align:center;color:var(--muted)">Analyzing your resume against 30 job descriptions...</p>';
+
+      try {
+        const res = await fetch(`${API}/auto_analyze`, {
+          method: 'POST',
+          headers: { ...getHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ resume_id: CURRENT_RESUME_ID })
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+
+        const data = await res.json();
+
+        // Store all scores for displaying all JDs
+        window.ALL_JD_SCORES = data.all_job_scores || [];
+
+        let html = '<h3 style="margin-bottom:16px">✅ Analysis Complete!</h3>';
+        html += `<p style="color:var(--muted);margin-bottom:24px">Analyzed ${data.total_jobs_analyzed} jobs from our database</p>`;
+
+        // Category 1: Auto Applied (Score >= 75%)
+        if (data.auto_applied.length > 0) {
+          html += '<div style="background:rgba(41,207,155,.08);padding:20px;border-radius:var(--radius);margin-bottom:20px;border:1px solid rgba(41,207,155,.3)">';
+          html += `<h4 style="color:var(--success);margin-bottom:12px">🎯 Auto-Applied to ${data.auto_applied.length} Jobs (Score ≥ 75%)</h4>`;
+          html += '<p style="color:var(--muted);font-size:13px;margin-bottom:12px">These applications were submitted immediately with your original resume</p>';
+          html += '<div style="display:grid;gap:12px">';
+          data.auto_applied.forEach(job => {
+            html += `<div style="background:rgba(0,0,0,.2);padding:12px;border-radius:8px">
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div>
+                  <strong>${job.job_title}</strong>
+                  <div style="color:var(--muted);font-size:13px;margin-top:4px">${job.company}</div>
+                </div>
+                <span class="badge ok">${Math.round(job.score)}% Match</span>
+              </div>
+            </div>`;
+          });
+          html += '</div></div>';
+        }
+
+        // Category 2: Improved Resumes (Score 65-75%) - Ready to Apply
+        if (data.to_improve.length > 0) {
+          html += '<div style="background:rgba(108,107,255,.08);padding:20px;border-radius:var(--radius);margin-bottom:20px;border:1px solid rgba(108,107,255,.3)">';
+          html += `<h4 style="color:var(--brand);margin-bottom:12px">✨ Improved Resumes Generated (${data.to_improve.length} Jobs - 65-75%)</h4>`;
+          html += '<p style="color:var(--muted);font-size:13px;margin-bottom:12px">Resume was improved with keywords. Click "Apply Now" to submit your application.</p>';
+          html += '<div style="display:grid;gap:12px">';
+          data.to_improve.forEach((job, idx) => {
+            const jobKey = `improved-${idx}`;
+            // Check if this job was already applied (check if auto_applied is true from backend)
+            const alreadyApplied = job.auto_applied === true;
+            const applyButton = alreadyApplied
+              ? `<button class="btn outline" style="font-size:11px;padding:6px 12px;white-space:nowrap;opacity:0.6;cursor:not-allowed" disabled>✓ Applied</button>`
+              : `<button class="btn success" style="font-size:11px;padding:6px 12px;white-space:nowrap" onclick="applyWithImprovedResume('${job.improved_resume_id}', '${job.job_title}', '${job.company}')">✓ Apply Now</button>`;
+
+            html += `<div style="background:rgba(0,0,0,.2);padding:12px;border-radius:8px">
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div style="flex:1">
+                  <strong>${job.job_title}</strong>
+                  <div style="color:var(--muted);font-size:13px;margin-top:4px">${job.company}</div>
+                  <div style="margin-top:8px;font-size:12px">
+                    <span class="badge warn">${Math.round(job.original_score)}%</span> 
+                    <span style="margin:0 6px">→</span> 
+                    <span class="badge ok">${Math.round(job.new_score)}%</span>
+                  </div>
+                  <div id="keywords-${jobKey}" style="margin-top:6px;font-size:11px;color:var(--muted)">
+                    Added: ${job.missing_keywords.slice(0, 5).join(', ')}${job.missing_keywords.length > 5 ? `<span style="cursor:pointer;text-decoration:underline;color:#6c6bff" onclick="expandRecommendationKeywords('${jobKey}', ${JSON.stringify(job.missing_keywords).replace(/"/g, '&quot;')})"  +${job.missing_keywords.length - 5}</span>` : ''}
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+                  <a href="${API}${job.download_path}" download class="btn outline" style="font-size:11px;padding:6px 12px">📥 Download</a>
+                  ${applyButton}
+                </div>
+              </div>
+            </div>`;
+          });
+          html += '</div></div>';
+        }
+
+        // Category 3: Recommendations Only (Score < 65%)
+        if (data.recommendations_only && data.recommendations_only.length > 0) {
+          html += '<div style="background:rgba(255,93,122,.08);padding:20px;border-radius:var(--radius);margin-bottom:20px;border:1px solid rgba(255,93,122,.3)">';
+          html += `<h4 style="color:var(--danger);margin-bottom:12px">💡 Recommendations Only (${data.recommendations_only.length} Jobs - Score < 65%)</h4>`;
+          html += '<p style="color:var(--muted);font-size:13px;margin-bottom:12px">These jobs need significant resume improvements. Consider adding more relevant skills.</p>';
+          html += '<div style="display:grid;gap:12px">';
+          data.recommendations_only.forEach((job, idx) => {
+            const jobKey = `rec-${idx}`;
+            html += `<div style="background:rgba(0,0,0,.2);padding:12px;border-radius:8px">
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div style="flex:1">
+                  <strong>${job.job_title}</strong>
+                  <div style="color:var(--muted);font-size:13px;margin-top:4px">${job.company}</div>
+                  <div id="keywords-${jobKey}" style="margin-top:6px;font-size:11px;color:var(--muted)">
+                    Missing: ${job.missing_keywords.slice(0, 5).join(', ')}${job.missing_keywords.length > 5 ? `<span style="cursor:pointer;text-decoration:underline;color:#6c6bff" onclick="expandRecommendationKeywords('${jobKey}', ${JSON.stringify(job.missing_keywords).replace(/"/g, '&quot;')})"  +${job.missing_keywords.length - 5} more</span>` : ''}
+                  </div>
+                </div>
+                <span class="badge">${Math.round(job.score)}% Match</span>
+              </div>
+            </div>`;
+          });
+          html += '</div></div>';
+        }
+
+        // All Job Scores Table
+        if (window.ALL_JD_SCORES && window.ALL_JD_SCORES.length > 0) {
+          html += '<div style="background:var(--panel-2);padding:20px;border-radius:var(--radius);margin-top:20px;border:1px solid rgba(255,255,255,.08)">';
+          html += '<h4 style="margin-bottom:12px">📊 All Job Matches (30 Jobs Analyzed)</h4>';
+          html += '<div style="overflow-x:auto">';
+          html += '<table><thead><tr><th>#</th><th>Job Title</th><th>Company</th><th>Match Score</th><th>Status</th></tr></thead><tbody>';
+
+          // Create lookup maps for applied and improved jobs
+          const appliedJobs = new Set(data.auto_applied.map(j => `${j.job_title}|${j.company}`));
+          const improvedJobs = {};
+          data.to_improve.forEach(j => {
+            improvedJobs[`${j.job_title}|${j.company}`] = j;
+          });
+          const recommendationsMap = {};
+          if (data.recommendations_only) {
+            data.recommendations_only.forEach(j => {
+              recommendationsMap[`${j.job_title}|${j.company}`] = true;
+            });
+          }
+
+          window.ALL_JD_SCORES.forEach((job, idx) => {
+            const jobKey = `${job.job_title}|${job.company}`;
+            let statusBadge = '';
+            let scoreClass = 'badge';
+
+            if (appliedJobs.has(jobKey)) {
+              statusBadge = '<span class="badge ok">✓ Auto-Applied</span>';
+              scoreClass = 'badge ok';
+            } else if (improvedJobs[jobKey]) {
+              const improvedJob = improvedJobs[jobKey];
+              if (improvedJob.auto_applied) {
+                statusBadge = '<span class="badge ok">✓ Improved & Applied</span>';
+                scoreClass = 'badge ok';
+              } else {
+                statusBadge = '<span class="badge warn">Improved Only</span>';
+                scoreClass = 'badge warn';
+              }
+            } else if (recommendationsMap[jobKey]) {
+              statusBadge = '<span class="badge">Recommendations</span>';
+              scoreClass = 'badge';
+            } else {
+              statusBadge = '<span class="badge">Not Processed</span>';
+              scoreClass = 'badge';
+            }
+
+            html += `<tr>
+              <td>${idx + 1}</td>
+              <td><strong>${job.job_title}</strong></td>
+              <td>${job.company}</td>
+              <td><span class="${scoreClass}">${Math.round(job.score)}%</span></td>
+              <td>${statusBadge}</td>
+            </tr>`;
+          });
+          html += '</tbody></table></div></div>';
+        }
+
+        resultsDiv.innerHTML = html;
+
+        btn.textContent = '✓ Analysis Complete';
+        loadStats();
+
+        const improvedCount = data.to_improve.length;
+
+        openModal('🎉 Auto-Analysis Complete!', `
+          <div style="font-size:48px;text-align:center;margin-bottom:20px">🎯</div>
+          <div style="text-align:center;margin-bottom:20px">
+            <h3>Successfully processed your resume!</h3>
+          </div>
+          <div style="background:rgba(0,0,0,.2);padding:16px;border-radius:8px;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <span>Jobs Analyzed:</span><strong>${data.total_jobs_analyzed}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)">
+              <span>✅ Auto-Applied (≥75%):</span><strong style="color:var(--success)">${data.auto_applied.length}</strong>
+            </div>
+            ${improvedCount > 0 ? `<div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <span>✨ Improved Resumes (65-75%):</span><strong style="color:var(--brand)">${improvedCount}</strong>
+            </div>` : ''}
+            ${data.recommendations_only && data.recommendations_only.length > 0 ? `<div style="display:flex;justify-content:space-between">
+              <span>💡 Recommendations (<65%):</span><strong>${data.recommendations_only.length}</strong>
+            </div>` : ''}
+          </div>
+          <div style="background:rgba(41,207,155,.1);padding:12px;border-radius:8px;border-left:3px solid var(--success);margin-top:12px">
+            <p style="font-weight:600;margin-bottom:4px">Applications Auto-Submitted: ${data.auto_applied.length}</p>
+            <p style="font-size:12px;color:var(--muted)">Jobs with 65-75% scores have improved resumes ready - click "Apply Now" to submit</p>
+          </div>
+          <p style="color:var(--muted);text-align:center;font-size:13px;margin-top:12px">Scroll down to see detailed breakdown and apply to improved resume jobs.</p>
+        `);
+      } catch (err) {
+        resultsDiv.innerHTML = '<p style="text-align:center;color:var(--danger)">Error: ' + err.message + '</p>';
+        btn.disabled = false;
+        btn.textContent = '🎯 Start Auto Analysis';
+      }
+    });
+
+    // Apply with improved resume
+    async function applyWithImprovedResume(improvedResumeId, jobTitle, company) {
+      console.log('Applying with improved resume:', { improvedResumeId, jobTitle, company });
+
+      if (!confirm(`Apply to ${jobTitle} at ${company} with your improved resume?`)) {
+        return;
+      }
+
+      try {
+        console.log('Sending application request...');
+        const res = await fetch(`${API}/auto_apply`, {
+          method: 'POST',
+          headers: { ...getHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            resume_id: improvedResumeId,
+            job_title: jobTitle,
+            company: company,
+            job_url: null
+          })
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+
+        const data = await res.json();
+        console.log('Application successful:', data);
+
+        // Refresh all stats and data
+        console.log('Refreshing stats and pages...');
+        await loadStats();
+        await loadAppliedJobs();
+        await loadGeneratedResumes();
+        await loadDashboard();
+        console.log('All data refreshed');
+
+        // Update the button to show it's been applied
+        const applyButtons = document.querySelectorAll(`button[onclick*="applyWithImprovedResume('${improvedResumeId}'"]`);
+        applyButtons.forEach(btn => {
+          btn.disabled = true;
+          btn.textContent = '✓ Applied';
+          btn.classList.remove('success');
+          btn.classList.add('outline');
+          btn.style.cursor = 'not-allowed';
+          btn.style.opacity = '0.6';
+        });
+
+        openModal('🎉 Application Submitted Successfully!', `
+          <div style="text-align:center;font-size:64px;margin-bottom:20px">✅</div>
+          <div style="text-align:center;margin-bottom:20px">
+            <h3>${jobTitle}</h3>
+            <p style="color:var(--muted);margin-top:8px;font-size:16px">${company}</p>
+          </div>
+          <div style="background:rgba(41,207,155,.1);padding:16px;border-radius:8px;border-left:3px solid var(--success);margin-bottom:16px">
+            <p style="color:var(--success);font-weight:600">✓ Applied with improved resume!</p>
+            <p style="color:var(--muted);font-size:13px;margin-top:4px">${data.message}</p>
+          </div>
+          <div style="background:rgba(0,0,0,.2);padding:12px;border-radius:8px;font-size:13px">
+            <div style="margin-bottom:6px"><strong>Application ID:</strong> ${data.application_id}</div>
+            <div><strong>Applied:</strong> ${new Date(data.applied_at).toLocaleString()}</div>
+          </div>
+          <div style="margin-top:16px;text-align:center">
+            <button class="btn" onclick="modal.classList.remove('open')">✓ Continue on This Page</button>
+            <button class="btn outline" onclick="closeModalAndNavigate('applied')" style="margin-left:8px">View Applied Jobs</button>
+          </div>
+        `);
+      } catch (err) {
+        console.error('Application error:', err);
+        const errorMsg = err.message.includes('already applied')
+          ? `You have already applied to this job. Check your Applied Jobs page to see your application.`
+          : 'Failed to submit application: ' + err.message;
+        openModal('❌ Error', errorMsg);
+      }
+    }
+
+    // Helper function to close modal and navigate
+    function closeModalAndNavigate(page) {
+      modal.classList.remove('open');
+      navigateTo(page);
+    }
+
+    // Load Applied Jobs
+    async function loadAppliedJobs() {
+      const list = document.getElementById('appliedJobsList');
+      list.innerHTML = '<p style="text-align:center;color:var(--muted)">Loading...</p>';
+
+      try {
+        const res = await fetch(`${API}/applied_jobs`, { headers: getHeaders() });
+        const data = await res.json();
+
+        if (data.jobs.length === 0) {
+          list.innerHTML = '<div class="empty-state"><div class="icon">📤</div><p>No applications yet. Upload a resume to get started!</p></div>';
+          return;
+        }
+
+        let html = '<div class="cards">';
+        data.jobs.forEach(job => {
+          const score = job.score || 0;
+          const scoreDisplay = score > 0 ? Math.round(score) : 0;
+          const scoreClass = score >= 85 ? 'ok' : score >= 75 ? 'warn' : '';
+
+          html += `<div class="card green">
+            <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px">
+              <div style="flex:1">
+                <h3 style="margin-bottom:4px">${job.job_title}</h3>
+                <p style="color:var(--muted);font-size:14px">${job.company}</p>
+                <div style="display:inline-block;background:rgba(108,107,255,.15);padding:4px 10px;border-radius:4px;font-size:11px;color:var(--brand);margin-top:6px;border:1px solid rgba(108,107,255,.3)">
+                  📄 ${job.resume_name || 'Resume'}
+                </div>
+                ${job.job_url ? `<a href="${job.job_url}" target="_blank" style="color:var(--brand);font-size:12px;margin-top:4px;display:block">View Job Posting →</a>` : ''}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+                <span class="badge ok">✓ Applied</span>
+                ${score > 0 ? `<span class="badge ${scoreClass}">${scoreDisplay}% Match</span>` : ''}
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="margin-bottom:4px">📅 Applied: ${new Date(job.applied_at).toLocaleString()}</div>
+                  <div style="font-size:11px;opacity:.7">ID: ${job.application_id.slice(0, 8)}...</div>
+                </div>
+                <button onclick="deleteAppliedJob('${job.application_id}')" style="padding:6px 12px;background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.3);border-radius:6px;cursor:pointer;font-size:12px;transition:all 0.2s" onmouseover="this.style.background='rgba(239,68,68,.2)'" onmouseout="this.style.background='rgba(239,68,68,.1)'">🗑️ Delete</button>
+              </div>
+            </div>
+          </div>`;
+        });
+        html += '</div>';
+        list.innerHTML = html;
+      } catch (err) {
+        list.innerHTML = '<p style="color:var(--danger)">Error loading applied jobs</p>';
+      }
+    }
+
+    // Load Generated Resumes
+    async function loadGeneratedResumes() {
+      const list = document.getElementById('generatedResumesList');
+      list.innerHTML = '<p style="text-align:center;color:var(--muted)">Loading...</p>';
+
+      try {
+        const res = await fetch(`${API}/generated_resumes`, { headers: getHeaders() });
+        const data = await res.json();
+
+        if (data.resumes.length === 0) {
+          list.innerHTML = '<div class="empty-state"><div class="icon">✨</div><p>No generated resumes yet. Upload a resume and run auto-analysis!</p></div>';
+          return;
+        }
+
+        let html = '<div class="cards">';
+        data.resumes.forEach((resume, idx) => {
+          const score = resume.original_score || 0;
+          const scoreClass = score >= 80 ? 'warn' : score >= 75 ? 'warn' : '';
+
+          html += `<div class="card purple">
+            <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px">
+              <div style="flex:1">
+                <h3 style="margin-bottom:4px">Improved Resume #${idx + 1}</h3>
+                ${resume.job_title ? `<p style="color:var(--muted);font-size:14px;margin-bottom:4px"><strong>For:</strong> ${resume.job_title}</p>` : ''}
+                ${resume.company ? `<p style="color:var(--muted);font-size:13px"><strong>Company:</strong> ${resume.company}</p>` : ''}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+                <span class="badge ${scoreClass}">${Math.round(score)}% → Expected 85%+</span>
+                <span class="badge" style="background:rgba(154,75,255,.2);color:#d5b3ff">✨ Enhanced</span>
+              </div>
+            </div>
+            <div style="margin:12px 0;font-size:13px;padding:12px;background:rgba(0,0,0,.2);border-radius:8px">
+              <strong style="display:block;margin-bottom:6px">📌 Keywords Added (${resume.missing_keywords.length}):</strong>
+              <div id="keywords-${resume.improved_resume_id}" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">
+                ${resume.missing_keywords.slice(0, 10).map(kw => `<span class="badge" style="background:rgba(108,107,255,.15);color:#b5b3ff;font-size:11px">${kw}</span>`).join('')}
+                ${resume.missing_keywords.length > 10 ? `<span class="badge" style="background:rgba(108,107,255,.15);font-size:11px;cursor:pointer;text-decoration:underline" onclick="expandKeywords('${resume.improved_resume_id}', ${JSON.stringify(resume.missing_keywords).replace(/"/g, '&quot;')})">+${resume.missing_keywords.length - 10} more</span>` : ''}
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)">
+              📅 Generated: ${new Date(resume.generated_at).toLocaleString()}
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <a href="${API}${resume.download_path}" download class="btn outline" style="flex:1;justify-content:center;font-size:13px">📥 Download</a>
+              <button class="btn success" style="flex:1;justify-content:center;font-size:13px" onclick="applyWithImprovedResume('${resume.improved_resume_id}', '${resume.job_title}', '${resume.company}')">✓ Apply Now</button>
+              <button class="btn" style="background:var(--danger);border-color:var(--danger);flex:0.5;justify-content:center;font-size:13px" onclick="deleteGeneratedResume('${resume.improved_resume_id}', '${resume.job_title}')">🗑️</button>
+            </div>
+          </div>`;
+        });
+        html += '</div>';
+        list.innerHTML = html;
+      } catch (err) {
+        list.innerHTML = '<p style="color:var(--danger)">Error loading generated resumes: ' + err.message + '</p>';
+      }
+    }
+
+    // Load Uploaded Resumes
+    async function loadUploadedResumes() {
+      const list = document.getElementById('myResumesList');
+      list.innerHTML = '<p style="text-align:center;color:var(--muted)">Loading...</p>';
+
+      try {
+        const res = await fetch(`${API}/uploaded_resumes`, { headers: getHeaders() });
+        const data = await res.json();
+
+        if (data.resumes.length === 0) {
+          list.innerHTML = '<div class="empty-state"><div class="icon">📄</div><p>No resumes uploaded yet.</p></div>';
+          return;
+        }
+
+        let html = '<div class="cards">';
+        data.resumes.forEach(resume => {
+          html += `<div class="card">
+            <h3 style="margin-bottom:8px">${resume.filename}</h3>
+            <div style="font-size:12px;color:var(--muted);margin:8px 0">
+              Uploaded: ${new Date(resume.uploaded_at).toLocaleString()}
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">
+              ID: ${resume.resume_id.slice(0, 8)}...
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn outline" style="flex:1" onclick="useResume('${resume.resume_id}')">Use This Resume</button>
+              <button class="btn" style="background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.3);flex:0.4" onclick="deleteUploadedResume('${resume.resume_id}', '${resume.filename}')">🗑️</button>
+            </div>
+          </div>`;
+        });
+        html += '</div>';
+        list.innerHTML = html;
+      } catch (err) {
+        list.innerHTML = '<p style="color:var(--danger)">Error loading resumes</p>';
+      }
+    }
+
+    function useResume(resumeId) {
+      CURRENT_RESUME_ID = resumeId;
+      sessionStorage.setItem('resume_id', resumeId);
+      openModal('Resume Selected', 'Resume has been set as active. You can now use it for analysis and applications.');
+      loadStats();
+    }
+
+    // Dashboard
+    async function loadDashboard() {
+      loadStats();
+      const activity = document.getElementById('recentActivity');
+      activity.innerHTML = '<h3 style="margin-bottom:16px">Recent Activity</h3><p style="color:var(--muted)">Loading...</p>';
+
+      try {
+        const [appliedRes, generatedRes] = await Promise.all([
+          fetch(`${API}/applied_jobs`, { headers: getHeaders() }),
+          fetch(`${API}/generated_resumes`, { headers: getHeaders() })
+        ]);
+
+        const applied = await appliedRes.json();
+        const generated = await generatedRes.json();
+
+        let html = '<h3 style="margin-bottom:16px">Recent Activity</h3>';
+
+        if (applied.jobs.length === 0 && generated.resumes.length === 0) {
+          html += '<p style="color:var(--muted)">No recent activity. Upload a resume to get started!</p>';
+        } else {
+          html += '<div style="display:grid;gap:12px">';
+
+          applied.jobs.slice(0, 3).forEach(job => {
+            html += `<div class="card green" style="padding:16px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="flex:1">
+                  <strong>${job.job_title}</strong>
+                  <div style="color:var(--muted);font-size:13px;margin-top:4px">${job.company}</div>
+                  ${job.resume_name ? `<div style="font-size:11px;color:var(--brand);margin-top:4px">📄 ${job.resume_name}</div>` : ''}
+                </div>
+                <span class="badge ok">Applied</span>
+              </div>
+            </div>`;
+          });
+
+          generated.resumes.slice(0, 2).forEach((resume, idx) => {
+            html += `<div class="card purple" style="padding:16px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <strong>Improved Resume #${idx + 1}</strong>
+                  <div style="color:var(--muted);font-size:13px;margin-top:4px">${resume.missing_keywords.length} keywords added</div>
+                </div>
+                <a href="${API}${resume.download_path}" download class="btn" style="font-size:12px;padding:6px 12px">Download</a>
+              </div>
+            </div>`;
+          });
+
+          html += '</div>';
+        }
+
+        activity.innerHTML = html;
+      } catch (err) {
+        activity.innerHTML = '<h3 style="margin-bottom:16px">Recent Activity</h3><p style="color:var(--danger)">Error loading activity</p>';
+      }
+    }
+
+    // Modal
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeModal = document.getElementById('closeModal');
+
+    closeModal.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    // Payment Modal
+    const paymentModal = document.getElementById('paymentModal');
+    const closePaymentModal = document.getElementById('closePaymentModal');
+    closePaymentModal.addEventListener('click', () => paymentModal.classList.remove('open'));
+    paymentModal.addEventListener('click', e => { if (e.target === paymentModal) paymentModal.classList.remove('open'); });
+
+    // Payment Form Handler
+    document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Simulate payment processing
+      const btn = e.target.querySelector('button[type="submit"]');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '⏳ Processing...';
+      btn.disabled = true;
+
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      // Close payment modal
+      paymentModal.classList.remove('open');
+
+      // Select pro plan
+      try {
+        const res = await fetch(`${API}/subscription/select`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan: 'pro' })
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+
+        const data = await res.json();
+        openModal('🎉 Payment Successful!', `
+          <div style="text-align:center">
+            <div style="font-size:64px;margin-bottom:16px">✅</div>
+            <h2 style="color:var(--brand);margin-bottom:12px">Welcome to Pro!</h2>
+            <p style="color:var(--muted);margin-bottom:24px">${data.message}</p>
+            <p style="font-size:14px;color:var(--muted)">You now have unlimited access to all premium features!</p>
+          </div>
+        `);
+        loadCurrentPlan();
+      } catch (err) {
+        openModal('❌ Error', 'Payment processed but failed to activate plan: ' + err.message);
+      }
+
+      // Reset button
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    });
+
+    function openModal(title, body) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = body;
+      modal.classList.add('open');
+    }
+
+    // Reset Upload
+    function resetUpload() {
+      if (!confirm('Are you sure you want to upload a new resume? The analysis results will be cleared.')) {
+        return;
+      }
+
+      // Clear current resume session (but keep all historical data)
+      CURRENT_RESUME_ID = null;
+      sessionStorage.removeItem('resume_id');
+      window.ALL_JD_SCORES = [];
+
+      // Reset upload UI only
+      document.getElementById('uploadContent').innerHTML = `
+        <div style="font-size:48px">📄</div>
+        <h3 style="margin-top:16px">Drop your resume here or click to browse</h3>
+        <p style="color:var(--muted);margin-top:8px">PDF files only, up to 10MB</p>
+      `;
+      document.getElementById('uploadStatus').innerHTML = '';
+      document.getElementById('autoAnalyzeSection').style.display = 'none';
+      document.getElementById('analysisResults').innerHTML = '';
+      document.getElementById('resetBtn').style.display = 'none';
+      document.getElementById('resumeInput').value = '';
+
+      // Reset auto-analyze button state
+      const autoAnalyzeBtn = document.getElementById('autoAnalyzeBtn');
+      autoAnalyzeBtn.disabled = false;
+      autoAnalyzeBtn.textContent = '🎯 Start Auto Analysis';
+
+      // Stats will still show all data (not filtered by resume_id)
+      // No need to refresh as data persists
+
+      openModal('✅ Ready for New Upload', 'You can now upload a new resume. All previous data is still available.');
+    }
+
+    // Delete Generated Resume
+    async function deleteGeneratedResume(improvedResumeId, jobTitle) {
+      if (!confirm(`Delete improved resume for "${jobTitle}"?`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API}/generated_resumes/${improvedResumeId}`, {
+          method: 'DELETE',
+          headers: getHeaders()
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+
+        // Refresh the generated resumes page
+        await loadGeneratedResumes();
+        await loadStats();
+
+        openModal('✅ Deleted', 'Generated resume has been deleted successfully.');
+      } catch (err) {
+        openModal('❌ Error', 'Failed to delete resume: ' + err.message);
+      }
+    }
+
+    async function deleteAppliedJob(applicationId) {
+      if (!confirm('Are you sure you want to delete this job application?')) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API}/applied_jobs/${applicationId}`, {
+          method: 'DELETE',
+          headers: getHeaders()
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+
+        // Refresh the applied jobs page
+        await loadAppliedJobs();
+        await loadStats();
+
+        openModal('✅ Deleted', 'Job application has been deleted successfully.');
+      } catch (err) {
+        openModal('❌ Error', 'Failed to delete application: ' + err.message);
+      }
+    }
+
+    async function deleteUploadedResume(resumeId, filename) {
+      if (!confirm(`Delete resume "${filename}"?`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API}/uploaded_resumes/${resumeId}`, {
+          method: 'DELETE',
+          headers: getHeaders()
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+
+        // If this was the current resume, clear it
+        if (CURRENT_RESUME_ID === resumeId) {
+          CURRENT_RESUME_ID = null;
+          sessionStorage.removeItem('resume_id');
+        }
+
+        // Refresh the uploaded resumes page
+        await loadUploadedResumes();
+        await loadStats();
+
+        openModal('✅ Deleted', 'Resume has been deleted successfully.');
+      } catch (err) {
+        openModal('❌ Error', 'Failed to delete resume: ' + err.message);
+      }
+    }
+
+    function expandKeywords(resumeId, allKeywords) {
+      const container = document.getElementById(`keywords-${resumeId}`);
+      if (!container) return;
+
+      // Show all keywords
+      const html = allKeywords.map(kw =>
+        `<span class="badge" style="background:rgba(108,107,255,.15);color:#b5b3ff;font-size:11px">${kw}</span>`
+      ).join('');
+
+      container.innerHTML = html;
+    }
+
+    function expandRecommendationKeywords(jobKey, allKeywords) {
+      const container = document.getElementById(`keywords-${jobKey}`);
+      if (!container) return;
+
+      // Show all keywords
+      container.innerHTML = `Missing: ${allKeywords.join(', ')}`;
+    }
+
+    async function selectPlan(planType) {
+      // Handle different plan types
+      if (planType === 'free') {
+        // Select free plan and navigate to upload resume page
+        try {
+          const res = await fetch(`${API}/subscription/select`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan: 'free' })
+          });
+
+          if (!res.ok) throw new Error(await res.text());
+
+          const data = await res.json();
+          loadCurrentPlan();
+
+          // Show welcome modal with navigation button
+          openModal('🎉 Welcome!', `
+            <div style="text-align:center">
+              <div style="font-size:64px;margin-bottom:16px">🎉</div>
+              <h2 style="color:var(--brand);margin-bottom:12px">You're all set!</h2>
+              <p style="color:var(--muted);margin-bottom:16px">${data.message}</p>
+              <p style="font-size:14px;color:var(--muted);margin-bottom:24px">Upload your resume to get started with job analysis!</p>
+              <button class="btn" style="width:100%;justify-content:center" onclick="modal.classList.remove('open'); navigateTo('upload');">Go to Upload Resume</button>
+            </div>
+          `);
+        } catch (err) {
+          openModal('❌ Error', 'Failed to select plan: ' + err.message);
+        }
+      } else if (planType === 'pro') {
+        // Open payment modal for Pro plan
+        document.getElementById('paymentModal').classList.add('open');
+      } else if (planType === 'enterprise') {
+        // Show contact sales message
+        openModal('📞 Contact Sales', `
+          <div style="text-align:center">
+            <div style="font-size:64px;margin-bottom:16px">🏢</div>
+            <h2 style="color:var(--brand);margin-bottom:12px">Enterprise Plan</h2>
+            <p style="color:var(--muted);margin-bottom:24px">Thank you for your interest in our Enterprise plan!</p>
+            <div style="background:var(--card);padding:20px;border-radius:8px;margin-bottom:24px;text-align:left">
+              <div style="margin-bottom:12px">📧 Email: <a href="mailto:enterprise@jobai.com" style="color:var(--brand)">enterprise@jobai.com</a></div>
+              <div style="margin-bottom:12px">📞 Phone: +1 (555) 123-4567</div>
+              <div>🕐 Business Hours: Mon-Fri 9AM-6PM EST</div>
+            </div>
+            <p style="font-size:14px;color:var(--muted)">Our team will get back to you within 24 hours to discuss your custom requirements.</p>
+          </div>
+        `);
+      }
+    }
+
+    async function loadCurrentPlan() {
+      try {
+        const res = await fetch(`${API}/subscription/current`);
+        const data = await res.json();
+
+        const container = document.getElementById('currentPlanInfo');
+        if (data.plan) {
+          container.innerHTML = `
+            <h3 style="color:var(--brand);margin-bottom:12px">Current Plan: ${data.plan.toUpperCase()}</h3>
+            <p style="color:var(--muted);margin-bottom:16px">
+              ${data.plan === 'free' ? 'Analyses this month: ' + data.usage + ' / 5' : 'Unlimited analyses'}
+            </p>
+            ${data.plan === 'free' ? '<p style="font-size:14px">Upgrade to Pro for unlimited access!</p>' : ''}
+          `;
+        }
+      } catch (err) {
+        document.getElementById('currentPlanInfo').innerHTML = '<p style="color:var(--muted)">No active subscription</p>';
+      }
+    }
+
+    // Init
+    loadStats();
+    loadDashboard();
+
+    // Restore last visited page
+    const savedPage = sessionStorage.getItem('currentPage');
+    if (savedPage && savedPage !== 'dashboard') {
+      navigateTo(savedPage);
+    }
+  </script>
+</body>
+
+</html>
