@@ -4,6 +4,7 @@ from fastapi.responses import FileResponse
 from pathlib import Path
 import uuid
 import hashlib
+import os
 
 from schemas import (
     UploadResumeResponse, AnalyzeRequest, AnalyzeResponse, JDScore,
@@ -23,11 +24,13 @@ from database import Database
 from datetime import datetime
 
 APP_DIR = Path(__file__).parent
-STORE = APP_DIR / "storage"
+STORE = Path(os.environ.get("RESUME_FIT_STORAGE_DIR", str(APP_DIR / "storage")))
 RES_DIR = STORE / "resumes"
 GEN_DIR = STORE / "generated"
 LOG_DIR = STORE / "logs"
 DB_PATH = STORE / "jobai.db"
+for directory in (STORE, RES_DIR, GEN_DIR, LOG_DIR):
+    directory.mkdir(parents=True, exist_ok=True)
 
 # Initialize database
 db = Database(DB_PATH)

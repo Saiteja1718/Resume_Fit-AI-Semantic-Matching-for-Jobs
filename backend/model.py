@@ -1,13 +1,13 @@
-from sentence_transformers import SentenceTransformer
 import numpy as np
 from typing import List, Tuple
 import re
 
 _model = None
 
-def get_model() -> SentenceTransformer:
+def get_model():
     global _model
     if _model is None:
+        from sentence_transformers import SentenceTransformer
         # Small, fast, good enough for demo-quality matching
         _model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
     return _model

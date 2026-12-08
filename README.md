@@ -140,6 +140,24 @@ variable `RESUME_FIT_API_URL` instead and rerun that workflow. Until then, the
 public login page explains that sign-in and resume matching are unavailable.
 Local development still uses `http://127.0.0.1:8000`.
 
+## Backend hosting for public login
+
+`render.yaml` defines a Python backend with a persistent disk for user accounts,
+uploaded resumes, generated files, and the model cache. This configuration uses
+a **paid Standard service and a 1 GB disk**; review the current quoted cost before
+creating it. The persistent disk keeps accounts across restarts and deployments.
+
+1. Connect Render to this GitHub repository and create a Blueprint using `render.yaml`.
+2. Wait for the service health check to pass and note its HTTPS service URL.
+3. On the published `gh-pages` branch, set `window.RESUME_FIT_API_URL` in `config.js`
+   to that HTTPS URL (no trailing slash), then push the change.
+4. Create an account on the public login page and verify that sign-in succeeds.
+
+Local accounts stay in the local database; the hosted database starts separately.
+`RESUME_FIT_STORAGE_DIR` optionally overrides the local `backend/storage` directory.
+The AI library loads on first matching request so account login does not wait for
+model initialization.
+
 ## 📖 Usage Guide
 
 ### First Time Setup
