@@ -133,36 +133,23 @@ lock. Branch-based Pages publishing succeeded. An optional manual deployment
 workflow remains in `.github/workflows/pages.yml`: after resolving the account
 issue, select **GitHub Actions** in **Settings → Pages**, then run that workflow.
 
-GitHub Pages hosts static files; the FastAPI backend and SQLite database require
-separate hosting. Once an HTTPS backend is available, set its URL in the published
-`config.js`. If using the optional Actions workflow, set the repository Actions
-variable `RESUME_FIT_API_URL` instead and rerun that workflow. Until then, the
-public login page explains that sign-in and resume matching are unavailable.
-Local development still uses `http://127.0.0.1:8000`.
+The published frontend reads its HTTPS backend URL from `config.js`. Local
+development still uses `http://127.0.0.1:8000`. If using the optional Actions
+workflow, the `RESUME_FIT_API_URL` repository variable can override this setting.
 
-## Current free demo connection
+## Current cloud deployment
 
-The GitHub Pages frontend currently connects to a local FastAPI backend through
-a free Cloudflare Quick Tunnel. Signup and login work while both the backend and
-the tunnel are running on this computer. This is a temporary demo connection,
-not independent cloud hosting: shutdown, sleep, or stopping either process makes
-the API unavailable. Restarting the tunnel produces a new HTTPS URL, which must
-be updated in the published `gh-pages` branch's `config.js`.
+The backend is live at https://resume-fit-backend-02fg.onrender.com on Render's
+Free Docker plan. Its API documentation is available at `/docs`. It runs in the
+cloud independently of this computer; no local server or Cloudflare tunnel is
+required to use the public site.
 
-The public demo keeps its database and uploads separately in
-`.runtime/public-backend/` (ignored by Git). Existing local-development accounts
-are separate; create an account on the public site to use the demo.
-
-To restart the same backend from the repository root:
-
-```bash
-cd backend
-RESUME_FIT_STORAGE_DIR="$PWD/../.runtime/public-backend" HF_HOME="$PWD/.cache/huggingface" ../.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001
-```
-
-In another terminal, run `cloudflared tunnel --url http://127.0.0.1:8001`
-(or `/tmp/resume-fit-cloudflared tunnel --url http://127.0.0.1:8001` while the
-downloaded demo client exists), then publish its new URL in `config.js`.
+There is no persistent disk or paid database. Accounts and uploaded/generated
+files reset when the backend restarts or redeploys. Create a fresh account on the
+public site instead of using a local-development or former tunnel account.
+Free instances sleep after inactivity; the first request can take about a minute
+to wake the service. Deployment uses the public repository, so use **Manual Deploy**
+in Render after pushing backend changes if automatic deployment is unavailable.
 
 ## Free cloud backend without persistent accounts
 
@@ -190,9 +177,6 @@ storage at `/tmp/resume-fit`; accounts and uploaded/generated files reset when
 the service restarts. Visitors can sign up and log in during a running instance.
 The free service can sleep when idle, so the first request may take longer.
 The API retains its temporary signup and login flow, without a persistent account database.
-
-The deployment still requires a signed-in hosting account. Preparing these files
-does not create a cloud service or replace the current temporary tunnel URL.
 
 ## 📖 Usage Guide
 
