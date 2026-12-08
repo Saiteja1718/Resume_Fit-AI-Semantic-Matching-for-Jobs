@@ -60,3 +60,6 @@ _site/
 
 # Runtime data for the public demo backend
 .runtime/
+
+# Separate cloud deployment client
+.venv-deploy/

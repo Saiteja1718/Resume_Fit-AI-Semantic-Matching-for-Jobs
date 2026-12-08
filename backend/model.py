@@ -1,15 +1,28 @@
 import numpy as np
 from typing import List, Tuple
 import re
+import os
+
+EMBEDDING_BACKEND = os.environ.get("RESUME_FIT_EMBEDDING_BACKEND", "sentence-transformers")
 
 _model = None
 
 def get_model():
     global _model
     if _model is None:
-        from sentence_transformers import SentenceTransformer
-        # Small, fast, good enough for demo-quality matching
-        _model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+        if EMBEDDING_BACKEND == "onnx":
+            from fastembed import TextEmbedding
+            _model = TextEmbedding(
+                model_name="sentence-transformers/all-MiniLM-L6-v2",
+                threads=1,
+                providers=["CPUExecutionProvider"],
+                cache_dir=os.environ.get("FASTEMBED_CACHE_PATH"),
+            )
+        elif EMBEDDING_BACKEND == "sentence-transformers":
+            from sentence_transformers import SentenceTransformer
+            _model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+        else:
+            raise ValueError(f"Unsupported embedding backend: {EMBEDDING_BACKEND}")
     return _model
 
 def _clean_keywords(text: str) -> List[str]:
@@ -21,6 +34,10 @@ def _clean_keywords(text: str) -> List[str]:
 
 def embed(texts: List[str]) -> np.ndarray:
     m = get_model()
+    if EMBEDDING_BACKEND == "onnx":
+        vectors = np.array(list(m.embed(texts, batch_size=1)))
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        return vectors / np.maximum(norms, 1e-12)
     return np.array(m.encode(texts, normalize_embeddings=True))
 
 def cosine(a: np.ndarray, b: np.ndarray) -> float:

@@ -164,23 +164,35 @@ In another terminal, run `cloudflared tunnel --url http://127.0.0.1:8001`
 (or `/tmp/resume-fit-cloudflared tunnel --url http://127.0.0.1:8001` while the
 downloaded demo client exists), then publish its new URL in `config.js`.
 
-## Backend hosting for public login
+## Free cloud backend without persistent accounts
 
-`render.yaml` defines a Python backend with a persistent disk for user accounts,
-uploaded resumes, generated files, and the model cache. This configuration uses
-a **paid Standard service and a 1 GB disk**; review the current quoted cost before
-creating it. The persistent disk keeps accounts across restarts and deployments.
+`Dockerfile` and `requirements-cloud.txt` package the complete API for a free
+Docker web service. The cloud image uses an ONNX version of the same MiniLM model
+instead of PyTorch to reduce memory use. Local development keeps its original
+Sentence Transformers runtime.
 
-1. Connect Render to this GitHub repository and create a Blueprint using `render.yaml`.
-2. Wait for the service health check to pass and note its HTTPS service URL.
-3. On the published `gh-pages` branch, set `window.RESUME_FIT_API_URL` in `config.js`
-   to that HTTPS URL (no trailing slash), then push the change.
-4. Create an account on the public login page and verify that sign-in succeeds.
+To deploy on Render Free:
 
-Local accounts stay in the local database; the hosted database starts separately.
-`RESUME_FIT_STORAGE_DIR` optionally overrides the local `backend/storage` directory.
-The AI library loads on first matching request so account login does not wait for
-model initialization.
+1. Sign in at https://dashboard.render.com/ and create a **Web Service** from this
+   public GitHub repository, using the `main` branch and the Docker runtime.
+2. Select the **Free** instance. Do not add a disk or database service. The
+   container binds to Render's `PORT` automatically.
+3. Wait for deployment, then check the assigned HTTPS URL and `/docs`.
+4. Replace the public backend URL in `config.js` on `gh-pages` with that HTTPS
+   URL and push the change. Keep the local `127.0.0.1:8000` development setting.
+
+`render.yaml` provides the same free configuration for a Blueprint deployment.
+Koyeb was checked, but this account's dashboard currently only displays an
+acquisition announcement with no deployment controls.
+
+Do not select paid compute or a disk. The app uses temporary SQLite and file
+storage at `/tmp/resume-fit`; accounts and uploaded/generated files reset when
+the service restarts. Visitors can sign up and log in during a running instance.
+The free service can sleep when idle, so the first request may take longer.
+The API retains its temporary signup and login flow, without a persistent account database.
+
+The deployment still requires a signed-in hosting account. Preparing these files
+does not create a cloud service or replace the current temporary tunnel URL.
 
 ## 📖 Usage Guide
 

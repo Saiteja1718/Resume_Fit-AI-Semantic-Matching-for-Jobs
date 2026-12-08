@@ -1,20 +1,8 @@
-# Creates a paid service and disk; review Render's quoted cost before applying.
+# Optional free deployment without a persistent disk.
 services:
   - type: web
     name: resume-fit-backend
-    runtime: python
-    plan: standard
-    buildCommand: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
-    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port "$PORT"
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /
-    envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.7
-      - key: RESUME_FIT_STORAGE_DIR
-        value: /var/data/resume-fit
-      - key: HF_HOME
-        value: /var/data/huggingface
-    disk:
-      name: resume-fit-data
-      mountPath: /var/data
-      sizeGB: 1
