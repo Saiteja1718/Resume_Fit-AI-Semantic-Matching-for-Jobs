@@ -120,15 +120,25 @@ Open your browser and go to: http://localhost:8080/login.html
 
 ## GitHub Pages deployment
 
-The frontend is published by `.github/workflows/pages.yml` on pushes to `main`.
-In the repository's **Settings → Pages**, select **GitHub Actions** as the source.
-Only the four active HTML pages and `config.js` are published.
+The frontend is live at:
+https://saiteja1718.github.io/Resume_Fit-AI-Semantic-Matching-for-Jobs/
+
+Pages currently publishes from the `gh-pages` branch, at `/`. That branch contains
+only the four active HTML pages, `config.js`, and `.nojekyll`. Changes to `main`
+do not automatically update this published snapshot; copy the updated frontend
+files to `gh-pages` and push that branch to publish an update.
+
+The initial custom Actions deployment was blocked by a GitHub account billing
+lock. Branch-based Pages publishing succeeded. An optional manual deployment
+workflow remains in `.github/workflows/pages.yml`: after resolving the account
+issue, select **GitHub Actions** in **Settings → Pages**, then run that workflow.
 
 GitHub Pages hosts static files; the FastAPI backend and SQLite database require
-separate hosting. Once an HTTPS backend is available, set the repository Actions
-variable `RESUME_FIT_API_URL` to its URL (without a trailing slash), then rerun the
-Pages workflow. Until then, the public login page explains that sign-in and resume
-matching are unavailable. Local development still uses `http://127.0.0.1:8000`.
+separate hosting. Once an HTTPS backend is available, set its URL in the published
+`config.js`. If using the optional Actions workflow, set the repository Actions
+variable `RESUME_FIT_API_URL` instead and rerun that workflow. Until then, the
+public login page explains that sign-in and resume matching are unavailable.
+Local development still uses `http://127.0.0.1:8000`.
 
 ## 📖 Usage Guide
 
