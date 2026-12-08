@@ -629,15 +629,16 @@
     </div>
   </div>
 
+  <script src="config.js"></script>
   <script>
-    const API = "http://127.0.0.1:8000";
+    const API = window.RESUME_FIT_API_URL;
     let CURRENT_RESUME_ID = sessionStorage.getItem("resume_id") || null;
 
     // Authentication Check
     async function checkAuth() {
       const loggedIn = sessionStorage.getItem('logged_in');
       if (!loggedIn || loggedIn !== 'true') {
-        window.location.href = '/login.html';
+        window.location.href = './login.html';
         return false;
       }
 
@@ -651,7 +652,7 @@
 
         if (!data.profile_completed) {
           // Redirect to profile page if not completed
-          window.location.href = '/profile.html';
+          window.location.href = './profile.html';
           return false;
         }
       } catch (error) {
@@ -671,7 +672,7 @@
     function logout() {
       if (confirm('Are you sure you want to logout?')) {
         sessionStorage.clear();
-        window.location.href = '/login.html';
+        window.location.href = './login.html';
       }
     }
 

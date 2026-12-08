@@ -118,6 +118,18 @@ Frontend will be available at: http://localhost:8080
 
 Open your browser and go to: http://localhost:8080/login.html
 
+## GitHub Pages deployment
+
+The frontend is published by `.github/workflows/pages.yml` on pushes to `main`.
+In the repository's **Settings → Pages**, select **GitHub Actions** as the source.
+Only the four active HTML pages and `config.js` are published.
+
+GitHub Pages hosts static files; the FastAPI backend and SQLite database require
+separate hosting. Once an HTTPS backend is available, set the repository Actions
+variable `RESUME_FIT_API_URL` to its URL (without a trailing slash), then rerun the
+Pages workflow. Until then, the public login page explains that sign-in and resume
+matching are unavailable. Local development still uses `http://127.0.0.1:8000`.
+
 ## 📖 Usage Guide
 
 ### First Time Setup

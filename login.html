@@ -306,8 +306,9 @@
     </div>
   </div>
 
+  <script src="config.js"></script>
   <script>
-    const API = "http://127.0.0.1:8000";
+    const API = window.RESUME_FIT_API_URL;
 
     // DOM Elements
     const loginForm = document.getElementById('loginForm');
@@ -321,14 +322,14 @@
       e.preventDefault();
       loginForm.classList.add('hidden');
       signupForm.classList.remove('hidden');
-      hideAlert();
+      if (API) hideAlert();
     });
 
     showLogin.addEventListener('click', (e) => {
       e.preventDefault();
       signupForm.classList.add('hidden');
       loginForm.classList.remove('hidden');
-      hideAlert();
+      if (API) hideAlert();
     });
 
     // Alert functions
@@ -380,12 +381,12 @@
         if (profileData.profile_completed) {
           showAlert('Login successful! Redirecting to dashboard...', 'success');
           setTimeout(() => {
-            window.location.href = '/app.html';
+            window.location.href = './app.html';
           }, 1000);
         } else {
           showAlert('Login successful! Please complete your profile...', 'success');
           setTimeout(() => {
-            window.location.href = '/profile.html';
+            window.location.href = './profile.html';
           }, 1000);
         }
 
@@ -435,7 +436,7 @@
         setTimeout(() => {
           signupForm.classList.add('hidden');
           loginForm.classList.remove('hidden');
-          hideAlert();
+          if (API) hideAlert();
 
           // Pre-fill email in login form
           document.getElementById('loginEmail').value = email;
@@ -452,9 +453,15 @@
       }
     });
 
+    if (!API) {
+      showAlert('The frontend is live. Sign-in and resume matching will be available once the backend is connected.', 'error');
+      document.getElementById('loginBtn').disabled = true;
+      document.getElementById('signupBtn').disabled = true;
+    }
+
     // Check if already logged in
-    if (sessionStorage.getItem('logged_in') === 'true') {
-      window.location.href = '/app.html';
+    if (API && sessionStorage.getItem('logged_in') === 'true') {
+      window.location.href = './app.html';
     }
   </script>
 </body>
