@@ -140,6 +140,30 @@ variable `RESUME_FIT_API_URL` instead and rerun that workflow. Until then, the
 public login page explains that sign-in and resume matching are unavailable.
 Local development still uses `http://127.0.0.1:8000`.
 
+## Current free demo connection
+
+The GitHub Pages frontend currently connects to a local FastAPI backend through
+a free Cloudflare Quick Tunnel. Signup and login work while both the backend and
+the tunnel are running on this computer. This is a temporary demo connection,
+not independent cloud hosting: shutdown, sleep, or stopping either process makes
+the API unavailable. Restarting the tunnel produces a new HTTPS URL, which must
+be updated in the published `gh-pages` branch's `config.js`.
+
+The public demo keeps its database and uploads separately in
+`.runtime/public-backend/` (ignored by Git). Existing local-development accounts
+are separate; create an account on the public site to use the demo.
+
+To restart the same backend from the repository root:
+
+```bash
+cd backend
+RESUME_FIT_STORAGE_DIR="$PWD/../.runtime/public-backend" HF_HOME="$PWD/.cache/huggingface" ../.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001
+```
+
+In another terminal, run `cloudflared tunnel --url http://127.0.0.1:8001`
+(or `/tmp/resume-fit-cloudflared tunnel --url http://127.0.0.1:8001` while the
+downloaded demo client exists), then publish its new URL in `config.js`.
+
 ## Backend hosting for public login
 
 `render.yaml` defines a Python backend with a persistent disk for user accounts,

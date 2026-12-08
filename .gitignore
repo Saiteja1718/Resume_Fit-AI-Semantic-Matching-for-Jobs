@@ -57,3 +57,6 @@ Thumbs.db
 # Local model cache and deployment output
 backend/.cache/
 _site/
+
+# Runtime data for the public demo backend
+.runtime/
